@@ -1,0 +1,16 @@
+# The bundled demo source: a single-file DuckDB warehouse built from seeds, so
+# a chart renders with no credentials and no warehouse of your own.
+#
+# Relative paths resolve against the project root (SL_PROJECT_ROOT, defaulting
+# to the directory the server was started from), so this works from a clean
+# clone with no absolute paths anywhere.
+#
+# Note: DuckDB is single-writer. Stop the server before rebuilding the demo.
+
+name: demo
+type: duckdb
+
+dbt_project_dir: demo/dbt_project
+
+options:
+  database: demo/dbt_project/demo.duckdb

@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens. Change these to match your brand — you should never have to
+   fork a package to restyle a dashboard. */
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f5f6fb;
+  color: #1d1d1f;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif,
+    system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.011em;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@layer components {
+  /* Skeleton shimmer while data loads (KPIs, charts, tables). */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #f5f5f7;
+    border-radius: 0.5rem;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.65),
+      transparent
+    );
+    animation: shimmer 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+}
+
+/* A chart card is a query container, so its header reacts to the card's own
+   width — a chart can be narrow even on a wide screen (HStack, trellis). */
+.chart-card {
+  container-type: inline-size;
+}
+.chart-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+@container (max-width: 380px) {
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+
+/* Fluid horizontal stack: children stay in a row, then wrap once they would
+   fall below --hstack-min. */
+.hstack-fluid {
+  flex-wrap: wrap;
+}
+.hstack-fluid > * {
+  flex: 1 1 var(--hstack-min, 240px);
+  min-width: min(var(--hstack-min, 240px), 100%);
+}
+
+/* Slim scrollbars, to match the rest. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d2d2d7 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #d2d2d7;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #b8b8bf;
+}

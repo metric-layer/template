@@ -1,0 +1,79 @@
+# Copy this to sources/<your-name>/connection.yaml and delete what you don't
+# need. This is the one file in the project that takes real thought: it names
+# your warehouse, and it names where your dbt project comes from.
+#
+# Values interpolate as ${VAR} or ${VAR:-default}, read from sources/<name>/.env
+# — which is gitignored. Never put a credential in this file.
+
+name: analytics
+
+# ---------------------------------------------------------------------------
+# 1. The warehouse
+# ---------------------------------------------------------------------------
+# Install the matching extra for anything other than Snowflake:
+#   pip install "metric-layer-server[postgres]"   (or mysql, duckdb)
+
+type: snowflake
+
+options:
+  account: ${SNOWFLAKE_ACCOUNT}
+  user: ${SNOWFLAKE_USER}
+  role: ${SNOWFLAKE_ROLE}
+  warehouse: ${SNOWFLAKE_WAREHOUSE}
+  database: ${SNOWFLAKE_DATABASE}
+  schema: ${SNOWFLAKE_SCHEMA}
+  # Key-pair auth is preferred over a password.
+  private_key_path: ${SNOWFLAKE_PRIVATE_KEY_PATH}
+
+# ---------------------------------------------------------------------------
+# 2. Where the dbt project comes from — pick exactly one
+# ---------------------------------------------------------------------------
+
+# (a) A local checkout. Simplest, and the least portable: an absolute path
+#     differs on every machine, so this is really only for a project sitting
+#     beside this one in the same tree.
+#
+# dbt_project_dir: ../analytics
+
+# (b) Its own repo, which is the common case. Cloned at the revision you name,
+#     then built — so you still need a dbt with your warehouse adapter on PATH
+#     (or named below), because dbt is never bundled for your project.
+#
+# dbt_project:
+#   git: https://github.com/acme/analytics.git
+#   revision: main              # branch, tag or commit SHA
+#   subdirectory: transform     # optional, if dbt_project.yml is nested
+#   token: ${GITHUB_TOKEN}      # only for a private repo
+
+# (c) Prebuilt artifacts from your own dbt CI. The shortest path to a chart:
+#     no dbt executable, no adapter, no profiles.yml, nothing to install. The
+#     server only ever reads semantic_manifest.json, manifest.json and
+#     catalog.json, and your CI already produces them.
+#
+# dbt_project:
+#   artifacts: s3://acme-dbt-artifacts/analytics/main/latest
+
+# ---------------------------------------------------------------------------
+# 3. Optional
+# ---------------------------------------------------------------------------
+
+# Pin which dbt runs for this source. Detected if omitted: this source's own
+# .venv, then the project's, then PATH. A candidate missing your warehouse
+# adapter is skipped with an error naming what it does have.
+#
+# dbt_executable: /path/to/dbt
+
+# Re-point the database/schema names baked into the manifest at parse time —
+# the structured equivalent of re-parsing against another dbt target, with no
+# re-parse.
+#
+# relation_override:
+#   database:
+#     ANALYTICS_PROD: ANALYTICS_DEV
+#   schema:
+#     marts: marts_dev
+
+# Alongside this file, a source folder can also hold:
+#   filters/*.sql    reusable filter fragments
+#   queries/*.sql    named queries — the reviewed escape hatch for row-level SQL
+#   formats.yaml     number formats per metric
